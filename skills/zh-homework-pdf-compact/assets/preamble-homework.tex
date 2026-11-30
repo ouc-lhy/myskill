@@ -1,0 +1,158 @@
+%% ============================================================
+%% 中文「作业类」PDF 骨架模板（精简省墨档）
+%% 用法：整份复制，改标题、题号、正文；导言区一般不用动。
+%% 编译：bash scripts/build_hw_pdf.sh 本文件名
+%%
+%% 与讲解稿模板（preamble-zh-proof.tex）的差别：
+%%   - 12pt → 11pt 可选、\linespread 0.98、各种 skip 压到 5pt
+%%   - 题干框用 black!3 灰底，不用彩色
+%%   - 提供 \Daan / \Jiexi 两个统一标记
+%% ============================================================
+\documentclass[11pt,a4paper,fontset=windows]{ctexart}
+
+%% ===================== 版面 =====================
+\usepackage{geometry}
+\geometry{left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.2cm}
+
+%% ===================== 基础宏包 =====================
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx,multirow,longtable}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\captionsetup[figure]{skip=4pt,font=small}
+\captionsetup[table]{skip=3pt,font=small}
+
+%% ===================== 紧凑排版 =====================
+\allowdisplaybreaks
+\linespread{0.98}
+
+\ctexset{
+  section = {
+    format = \large\bfseries\raggedright,
+    beforeskip = 1.6ex plus .3ex minus .2ex,
+    afterskip  = 0.9ex plus .2ex,
+  },
+  subsection = {
+    format = \normalsize\bfseries\raggedright,
+    beforeskip = 1.4ex plus .3ex minus .2ex,
+    afterskip  = 0.6ex plus .2ex,
+  },
+}
+
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=2pt,parsep=0pt}
+
+%% ===================== 颜色（只用两种，灰度最省墨）=====================
+\definecolor{bluex}{HTML}{134E8C}     % 答案/关键词
+\definecolor{orangex}{HTML}{B04A20}   % 解析标记（打印偏灰，慎用大面积）
+
+%% ===================== 题干框：灰底，不用彩底 =====================
+\newtcolorbox{timu}{
+  enhanced, breakable,
+  colback=black!3, colframe=black!22,
+  boxrule=0.4pt, arc=1.5pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt,
+  before skip=3pt, after skip=3pt
+}
+
+%% ===================== 统一标记 =====================
+\newcommand{\Daan}{\par\smallskip\noindent{\heiti\color{bluex}【答案】}\hspace{0.3em}\ignorespaces}
+\newcommand{\Jiexi}{\par\smallskip\noindent{\heiti\color{orangex}【解析】}\hspace{0.3em}\ignorespaces}
+\newcommand{\key}[1]{\textbf{\color{bluex}#1}}
+\newcommand{\chap}[1]{\section*{#1}\vspace{-0.3em}\noindent\rule{\linewidth}{0.6pt}\vspace{0.2em}}
+
+\begin{document}
+
+%% ===================== 标题：最多 3 行，不加装饰 =====================
+\begin{center}
+  {\zihao{3}\heiti 课程名\quad 作业 N}\\[4pt]
+  {\small 姓名：\underline{\hspace{2.6em}}\qquad 学号：\underline{\hspace{3.2em}}\qquad
+         日期：\underline{\hspace{3.4em}}}
+\end{center}
+
+\vspace{-2pt}
+\hrule
+\vspace{5pt}
+
+%% 题号清单（一行写完，便于核对有没有漏题）
+\noindent\small\textbf{题号：}1-03、1-05、1-10……（照「题号.png」抄，不要自己编）
+
+%% 单位约定：只在真的有两套体系（容量二进制 / 速率十进制）时写这一句
+\noindent\small\textbf{约定：}容量按 $1\ \text{KB}=2^{10}\ \text{B}$，速率按 $1\ \text{Mbit}=10^{6}\ \text{bit}$。
+
+%% 通用记号表：只在字母跨题复用、且数量 ≥6 时才要；否则删掉这张表
+%\begin{center}\small
+%\begin{tabular}{@{}lll@{}}
+%\toprule
+%\textbf{记号} & \textbf{含义} & \textbf{单位}\\
+%\midrule
+%$L$ & 数据长度 & bit\\
+%\bottomrule
+%\end{tabular}
+%\end{center}
+
+%% ==================================================================
+\chap{第 1 章\quad 章节名}
+
+%% ---------------- 概念题：只写答案，不写解析 ----------------
+\subsection*{1-03\quad 题目标题（题干首句概括）}
+
+\begin{timu}
+照抄题干。过长时只保留条件与设问，用「……」省略背景。
+\end{timu}
+
+\Daan
+一句话结论。需要罗列时用紧凑 itemize，不要开表格：
+\begin{itemize}
+  \item \textbf{要点一}：……
+  \item \textbf{要点二}：……
+\end{itemize}
+
+%% ---------------- 计算题：答案 + 解析 ----------------
+\subsection*{1-10\quad 题目标题}
+
+\begin{timu}
+题干。
+\end{timu}
+
+\Daan
+\[
+\boxed{\;s > (k-1)\frac{p}{b}\;}
+\]
+
+\Jiexi
+\textbf{第一步：……}（工具来源一句话，不要铺垫定义）
+
+\textbf{第二步：代入。}
+\[
+T = \frac{x}{b} + (k-1)\frac{p}{b} + kd = \underline{\hspace{3em}} = \boxed{\ \ }
+\]
+
+%% 需要图时：每题最多 1 张，正文用一句话引用
+%\begin{figure}[htbp]
+%\centering
+%\begin{tikzpicture}[font=\footnotesize]
+%  % ...
+%\end{tikzpicture}
+%\caption{图注只解释图中符号，不复述正文结论。}
+%\end{figure}
+
+%% ==================================================================
+\chap{第 2 章\quad 章节名}
+
+\end{document}

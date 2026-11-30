@@ -1,0 +1,25 @@
+{
+  "window": { "title": "SQL Server Management Studio" },
+  "app": "ssms",
+  "outdir": "截图",
+  "wait": 2.0,
+  "maximize": true,
+  "tasks": [
+    {
+      "file": "4-1-(2)_主键重复",
+      "desc": "四-1 第(2) 重复主键插入",
+      "section": "三、实验内容一：实体完整性",
+      "input": "USE school;\nGO\nINSERT Stu_Union VALUES ('95002', '王嘉', '1', 23, 'CS');\n",
+      "code": "INSERT Stu_Union VALUES ('95002', '王嘉', '1', 23, 'CS');",
+      "note": "sno 已存在，主键唯一性被违反，报 2627。"
+    },
+    {
+      "file": "4-1-(3)_主键置空",
+      "desc": "四-1 第(3) 主键更新为 NULL",
+      "section": "三、实验内容一：实体完整性",
+      "input": "USE school;\nGO\nUPDATE Stu_Union SET sno = NULL WHERE sno = '95002';\n",
+      "code": "UPDATE Stu_Union SET sno = NULL WHERE sno = '95002';",
+      "note": "主键自动 NOT NULL，置空报 515。与 (2) 的 2627 是两条规则的两个报错。"
+    }
+  ]
+}

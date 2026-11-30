@@ -1,0 +1,134 @@
+%% ============================================================
+%% 中文数学/工科「讲解稿 / 作业上交稿」骨架模板
+%% 用法：整份复制，改标题、页眉、题目与正文；导言区一般不用动。
+%% 编译：bash scripts/build_pdf.sh 本文件名（须连编 3 遍）
+%% ============================================================
+\documentclass[12pt,a4paper,fontset=windows]{ctexart}
+
+%% —— 版面 ——
+\usepackage{geometry}
+\geometry{left=2.4cm,right=2.4cm,top=2.6cm,bottom=2.4cm}
+
+%% —— 数学与表格 ——
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+%% —— 示意图 ——
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usepackage{caption}
+\captionsetup[figure]{skip=6pt,font=small}
+
+%% —— 紧凑排版（换页与间距的调节旋钮都在这里）——
+\allowdisplaybreaks
+\linespread{1.0}                 % 1.0 ~ 1.06；页数偏多时先动它
+
+\ctexset{
+  section = {
+    beforeskip = 1.6ex plus .3ex minus .2ex,
+    afterskip  = 1.0ex plus .2ex,
+  },
+  subsection = {
+    beforeskip = 1.2ex plus .3ex minus .2ex,
+    afterskip  = 0.7ex plus .2ex,
+  },
+}
+
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{3pt plus 2pt}
+
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=3pt,topsep=3pt}
+
+%% —— 自定义颜色（画示意图用）——
+\definecolor{tealx}{HTML}{0F6E56}
+\definecolor{bluex}{HTML}{185FA5}
+\definecolor{orangex}{HTML}{B04A20}
+
+%% —— 数学宏：全篇统一用这两个 ——
+\newcommand{\mT}{^{\mathsf{T}}}            % 转置
+\newcommand{\vv}[1]{\boldsymbol{#1}}       % 向量
+
+\begin{document}
+
+%% ===== 页眉：姓名 / 学号 / 日期 =====
+%% 三项挤一行会折行，故分两行居中
+\begin{center}
+  {\zihao{3}\bfseries 文档标题}\\[6pt]
+  {\small 课程名\ \ 第 N 次作业}\\[10pt]
+  {\small 姓名：\underline{\hspace{3.2em}姓名\hspace{3.2em}}\qquad
+         学号：\underline{\hspace{3.2em}学号\hspace{3.2em}}}\\[8pt]
+  {\small 日期：\underline{\hspace{3.5em}2026 年 X 月 X 日\hspace{3.5em}}}
+\end{center}
+
+\vspace{4pt}
+\hrule
+\vspace{14pt}
+
+%% ===== 题目 =====
+\noindent\textbf{题目}\quad 照抄原题，保留「要求……」的那句话。
+
+%% ===== 示意图（可选）=====
+%% 注意：坐标写死后若要缩小整图，用 scale 选项，不要改坐标。
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,line cap=round,scale=0.88,every node/.style={scale=0.88}]
+  % ... 绘图 ...
+\end{tikzpicture}
+\caption{图注：把图中出现的每个符号都解释一遍。}
+\label{fig:setup}
+\end{figure}
+
+%% ===== 一、记号与基本约定 =====
+%% 表格是索引，不能替代正文里的就地说明（见 SKILL.md 铁律 1）
+\section*{一、记号与基本约定}
+
+全文采用齐次坐标与列向量表示，记号约定如下。
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{4.9cm}p{6.5cm}@{}}
+\toprule
+\textbf{记号} & \textbf{定义} & \textbf{说明}\\
+\midrule
+$\vv{p}$ & 点的齐次坐标列向量 & 末尾补 1，使平移也可写成矩阵乘法\\[2pt]
+% ... 正文用到的每个记号都要有一行 ...
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% ===== 二、求解思路 =====
+%% 这一节负责交代「为什么必须这样做」，并在首次出现处定义所有新字母
+\section*{二、求解思路}
+
+% 例：为此引入以下字母：$A$ 为……；$T(A)$ 为……；$R(\vv{n},\gamma)$ 为……
+
+\begin{equation}
+\boxed{\;M = T(A)\cdot R(\vv{n},\gamma)\cdot T(-A)\;}
+\label{eq:main}
+\end{equation}
+
+% ===== 三、推导 =====
+\section*{三、求解}
+
+\subsection*{3.1 基本结果}
+
+\subsection*{3.2 中间量的确定}
+
+\subsection*{3.3 结果}
+
+\begin{equation}
+\boxed{\;R=\cos\gamma\,I+\sin\gamma\,[\vv{n}]_\times+(1-\cos\gamma)\,\vv{n}\vv{n}\mT\;}
+\label{eq:rodrigues}
+\end{equation}
+
+%% 引用一律用 \eqref（需连编 2~3 遍才显示编号，否则是 (??)）
+% 见式~\eqref{eq:main} 与式~\eqref{eq:rodrigues}。
+
+\end{document}
