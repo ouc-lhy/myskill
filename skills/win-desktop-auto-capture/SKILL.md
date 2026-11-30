@@ -80,6 +80,35 @@ Start-Process 'F:\App\App.exe' -WorkingDirectory 'F:\App'   # 工作目录要设
 - **查注册表协议**。`HKCR\<app>\shell\open\command` 能告诉你官方的唤起方式，
   某些应用只有走协议才会把窗口建出来。
 
+### 直接从工具进程里 spawn，进程会 exit 0 静默死掉
+
+实测哔哩哔哩桌面端（Electron 1.17.1）：`Start-Process` 返回成功、`Popen` 拿到 pid，
+14 秒后 `ExitCode=0`，stdout/stderr 全空，`Roaming\<app>` 日志目录没有一条新写入，
+`tasklist` 查不到、也没有单实例锁文件。不是崩溃，是进程建出来就终止了。
+
+用 notepad 做同样的启动能正常存活，所以不是这台机器的通用调用通道坏了。
+
+判据：**对照组能起、目标应用 exit 0 且无任何日志写入** → 问题在进程树的继承限制，
+不在应用。Electron 要拉 GPU / renderer / utility 一串子进程，受限时主进程自己退出。
+
+绕法：让 explorer 替你启动，进程就不在工具进程树里。
+
+```powershell
+Start-Process -FilePath "explorer.exe" -ArgumentList "`"D:\Program Files\bilibili\哔哩哔哩.exe`""
+```
+
+调用后等 8 秒，`winui.py list` 能看到目标标题就说明起来了。这条也解释了为什么
+「同一个 exe 手动双击能开、脚本调就打不开」。
+
+### 输入类操作：先最大化并稳定，再点输入框
+
+`send_text(maximize=True)` 内部会先 `bring_front` 最大化，窗口一重排，之前点好的
+输入框焦点就丢了，粘贴打在空气上。顺序必须是：
+
+1. `bring_front(hwnd, maximize=True)` → 等 1 秒
+2. 按**最大化后**的截图重新量输入框坐标 → `click_png`
+3. `send_text(..., maximize=False)`，不要再改窗口尺寸
+
 ## 快速上手（四步）
 
 脚本在 `scripts/`，全部只依赖标准库 + Pillow。
@@ -362,6 +391,11 @@ sha1 相同就是没生效。相同的时候按这个顺序查：前台是不是
   不要只靠标题字符串。
 - 判断界面状态用可见特征，不要靠猜：占位符是否消失、按钮是灰还是深色、
   侧栏计数从 12 变 13、对话区有没有新气泡。这些都能在截图里看到，也都能写成断言。
+- **点击可能开出新窗口，不是原地跳转。** 哔哩哔哩桌面端点搜索结果里的视频卡片，
+  播放器开在一个独立 `Chrome_WidgetWin_1` 里（标题就是视频标题），被主窗口挡在后面。
+  此时主窗口截图看起来「点了没反应」。判断办法：点完重新跑一次 `winui.py list`，
+  比较窗口数量；或者看是不是多了一个标题等于目标内容的窗口。找不到就 `list`，
+  别对着主窗口反复点。
 
 ## 文件
 
@@ -382,3 +416,4 @@ references/blueprint.example.json   蓝图示例
 | Edge 打开网页、PrintWindow 截整窗、裁掉浏览器外壳只留正文 | 通过 |
 | 从托盘还原聊天客户端 → 新建会话 → 输入文本 → 点发送 → 截会话结果 | 通过 |
 | 强拉隐藏窗口后截到全黑；杀进程重启后应用再也起不来 | **反面案例，已写进第 0 步** |
+| 哔哩哔哩桌面端：explorer 委托启动 → 搜索 → 按播放量排序 → 开独立播放窗口 → 拖到 00:31 截图 | 通过（直接 spawn 会 exit 0，已写进第 0 步） |
