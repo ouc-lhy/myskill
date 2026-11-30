@@ -397,6 +397,54 @@ sha1 相同就是没生效。相同的时候按这个顺序查：前台是不是
   比较窗口数量；或者看是不是多了一个标题等于目标内容的窗口。找不到就 `list`，
   别对着主窗口反复点。
 
+## 托盘图标：Win11 上 `TB_GETBUTTON` 已经失效
+
+需求形如「从右下角托盘退出某应用」时，先认清环境：Win11 的 `TrayNotifyWnd`
+（在 `Shell_TrayWnd` 下）**不再包含 `ToolbarWindow32`**，只有一个
+`Windows.UI.Composition.DesktopWindowContentBridge`。实测子窗口列表：
+
+```
+TrayNotifyWnd                       [2185,1528,2560,1600]
+Windows.UI.Composition.DesktopWindowContentBridge
+Windows.UI.Input.InputSite.WindowClass
+```
+
+也就是说 `TB_GETBUTTON` / `TB_HITTEST` 那一套枚举托盘图标的老办法**完全用不了**，
+连图标个数都拿不到。只能退回像素：截屏 → 找图标 → 点坐标。
+
+### 流程
+
+1. 截右下角确认托盘区有没有目标图标。很多应用默认收在 `^` 里，看不见。
+2. 点 `^` 展开。按钮在 `TrayNotifyWnd` 左侧边缘（2560 宽的屏上约 x=2204，y=1558），
+   坐标从截图上量，别按比例猜。
+3. 展开面板里每个图标只有一个 20×20 左右的图片，**没有标题、没有类名**，
+   只能靠颜色和形状认。拿不准就裁出来放大 4 倍看：
+
+   ```python
+   im.crop((box)).resize((200, 200), Image.LANCZOS)
+   ```
+
+4. 右键图标 → 弹出菜单（里面有「设置 / 意见反馈 / 官网 / 退出应用」这类项）。
+5. 点「退出应用」。
+
+### 两个务必注意的点
+
+- **截图必须用 `ImageGrab.grab()`，不能用 `PrintWindow`。** 托盘弹出面板和右键菜单
+  不属于应用自己的窗口（托盘面板归 explorer，菜单是一个独立 popup），
+  `PrintWindow(hwnd)` 截它们会得到空白。只有屏幕抓图能看到。
+- **验证退出要同时看进程和窗口**，别只看窗口消失（可能只是收进托盘）：
+
+  ```powershell
+  tasklist /FI "IMAGENAME eq 哔哩哔哩.exe"      # 「没有运行的任务匹配指定标准」= 真退了
+  ```
+
+  进程名含中文时 `tasklist` 的输出在 PowerShell 里会乱码，但「没有匹配」这句是英文/可读的，
+  判断时以它为准；更稳的是 `Get-Process | Where-Object { $_.ProcessName -match 'bili' }`。
+
+- 终止进程用「托盘 → 退出应用」而不是 `Stop-Process`：后者跳过应用的清理逻辑，
+  可能留下 `.runtime` 之类的锁文件，下次启动异常（参见第 0 步僵尸进程那条）。
+
+
 ## 文件
 
 ```
@@ -417,3 +465,4 @@ references/blueprint.example.json   蓝图示例
 | 从托盘还原聊天客户端 → 新建会话 → 输入文本 → 点发送 → 截会话结果 | 通过 |
 | 强拉隐藏窗口后截到全黑；杀进程重启后应用再也起不来 | **反面案例，已写进第 0 步** |
 | 哔哩哔哩桌面端：explorer 委托启动 → 搜索 → 按播放量排序 → 开独立播放窗口 → 拖到 00:31 截图 | 通过（直接 spawn 会 exit 0，已写进第 0 步） |
+| 从右下角托盘展开 `^` → 右键图标 → 退出应用（Win11，无 ToolbarWindow32） | 通过（见「托盘图标」节） |
