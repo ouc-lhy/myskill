@@ -24,6 +24,7 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 
 | 技能 | 用途 | 文件数 |
 |---|---|---|
+| [`async-task-discipline`](skills/async-task-discipline) | 长任务一律后台跑，不让对话卡在下载、上传、训练、构建、安装依赖上。当任务涉及下载/上传任意文件、模型训练与微调、批量推理、数据集转换、模型导出（ONNX/TensorRT）、构建、pip/npm 安装… | 1 |
 | [`blackbox-test-lab-report`](skills/blackbox-test-lab-report) | 写「黑盒测试」课程实验报告（OUC 软件测试课，隔一天问题等日期类小题，Markdown 交付）。含实验要求原文要点、5 项评分标准、必须出现的章节与用例表格式、判定口径约定、… | 1 |
 | [`chinese-beamer-deck`](skills/chinese-beamer-deck) | Build Chinese (CJK) LaTeX Beamer presentation decks and verify them. Use when the user a… | 1 |
 | [`code-comment-humanize`](skills/code-comment-humanize) | 去掉代码注释与文档正文里的「AI 味」——旁白式/自辩式/叮嘱式注释，替读者下判断的强调句，以及上交类作业里的教学语气、过程暴露、自述。当用户说「注释太像 AI 生成的」「注释… | 2 |
@@ -33,6 +34,7 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 | [`oucai-se-lab-prep`](skills/oucai-se-lab-prep) | 准备中国海洋大学《软件工程原理与实践》课程实验（oucai.club/classes/se/labNN）。从实验页与飞书指导文档提取要求，修正教程代码的换行丢失与运行期 bug… | 1 |
 | [`qt6-mingw-nonascii-path-build`](skills/qt6-mingw-nonascii-path-build) | 在 Windows 上构建 Qt6 + MinGW + CMake 工程时，若工程路径含中文/非 ASCII 字符，moc 与 g++ 会失败（moc: Cannot crea… | 1 |
 | [`remote-gpu-training`](skills/remote-gpu-training) | Connect to a password-authenticated SSH GPU rental server (AutoDL/Seetacloud), inspect t… | 4 |
+| [`sftp-upload-accelerator`](skills/sftp-upload-accelerator) | 高效、可靠地把大文件上传到 SSH/SFTP 主机。适用于传输多 GB 的数据集、模型权重或代码包，尤其在连接慢或不稳定的时候。先实测吞吐再决定单流或并行分块，支持断点续传与双端校验。 | 2 |
 | [`vision-backbone-finetune`](skills/vision-backbone-finetune) | 图像分类模型微调时，不同 backbone（CNN/ViT/自监督）各有原生微调姿势，不能硬塞进通用 CNN 管线。提供零样本可分性选型诊断、各 backbone 官方微调配方… | 3 |
 | [`win-cmd-batch-test-driver`](skills/win-cmd-batch-test-driver) | 在中文 Windows 上用纯 ASCII 的 .bat 驱动批量测试 —— 编译并反复运行别人（他组）提供的程序，从 txt 逐条读用例、比对期望值、导出结果 txt。当需要… | 1 |
 | [`win-desktop-auto-capture`](skills/win-desktop-auto-capture) | 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS、VS Code 终端、记事本、聊天客户端、任意 GUI），在执行每一步的关键位置自动截图，并把截图裁成报告可用尺… | 5 |

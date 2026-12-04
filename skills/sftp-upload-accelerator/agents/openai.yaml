@@ -1,0 +1,4 @@
+interface:
+  display_name: "SFTP Upload Accelerator"
+  short_description: "Fast, resumable SSH/SFTP uploads"
+  default_prompt: "Use $sftp-upload-accelerator to upload this file to the SSH host efficiently and verify it."
