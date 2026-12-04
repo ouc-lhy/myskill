@@ -28,6 +28,7 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 | [`blackbox-test-lab-report`](skills/blackbox-test-lab-report) | 写「黑盒测试」课程实验报告（OUC 软件测试课，隔一天问题等日期类小题，Markdown 交付）。含实验要求原文要点、5 项评分标准、必须出现的章节与用例表格式、判定口径约定、… | 1 |
 | [`chinese-beamer-deck`](skills/chinese-beamer-deck) | Build Chinese (CJK) LaTeX Beamer presentation decks and verify them. Use when the user a… | 1 |
 | [`code-comment-humanize`](skills/code-comment-humanize) | 去掉代码注释与文档正文里的「AI 味」——旁白式/自辩式/叮嘱式注释，替读者下判断的强调句，以及上交类作业里的教学语气、过程暴露、自述。当用户说「注释太像 AI 生成的」「注释… | 2 |
+| [`eli5`](skills/eli5) | 把任何主题讲成「大图 + 少字」的 HTML 图解页，面向完全零基础的受众。第三方作品来自 Anthropic 官方社区仓（Apache-2.0，作者 Thariq Shihipar），正文原样保留。 | 1 |
 | [`feishu-doc-extract`](skills/feishu-doc-extract) | 从飞书 / Lark 云文档（feishu.cn / larksuite.com 的 wiki、docx 页面）提取完整正文。当 WebFetch 或普通 HTML 转文本只能… | 2 |
 | [`grillme`](skills/grillme) | Turn a vague or underspecified request into a frozen, unambiguous requirements spec by i… | 3 |
 | [`imbalanced-image-classification`](skills/imbalanced-image-classification) | 极端类别不均衡的图像二分类（医学筛查场景为主），评测指标是 AUROC / AUPRC 而非 accuracy。提供不均衡手段的真实收益排序、AUROC 优化路径、眼底图专用预… | 7 |
@@ -53,3 +54,5 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 ## 许可
 
 个人使用为主，未附许可证。引用请注明出处。
+
+`skills/eli5` 为第三方作品，来自 [anthropics/claude-plugins-community](https://github.com/anthropics/claude-plugins-community)（Apache-2.0，作者 Thariq Shihipar），按原许可分发。
