@@ -38,7 +38,7 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 | [`sftp-upload-accelerator`](skills/sftp-upload-accelerator) | 高效、可靠地把大文件上传到 SSH/SFTP 主机。适用于传输多 GB 的数据集、模型权重或代码包，尤其在连接慢或不稳定的时候。先实测吞吐再决定单流或并行分块，支持断点续传与双端校验。 | 2 |
 | [`vision-backbone-finetune`](skills/vision-backbone-finetune) | 图像分类模型微调时，不同 backbone（CNN/ViT/自监督）各有原生微调姿势，不能硬塞进通用 CNN 管线。提供零样本可分性选型诊断、各 backbone 官方微调配方… | 3 |
 | [`win-cmd-batch-test-driver`](skills/win-cmd-batch-test-driver) | 在中文 Windows 上用纯 ASCII 的 .bat 驱动批量测试 —— 编译并反复运行别人（他组）提供的程序，从 txt 逐条读用例、比对期望值、导出结果 txt。当需要… | 1 |
-| [`win-desktop-auto-capture`](skills/win-desktop-auto-capture) | 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS、VS Code 终端、记事本、聊天客户端、任意 GUI），在执行每一步的关键位置自动截图，并把截图裁成报告可用尺… | 5 |
+| [`win-desktop-auto-capture`](skills/win-desktop-auto-capture) | 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS、VS Code 终端、记事本、聊天客户端、任意 GUI），在执行每一步的关键位置自动截图，并把截图裁成报告可用尺… | 6 |
 | [`windows-disk-cleanup`](skills/windows-disk-cleanup) | 在 Windows 上真正释放磁盘空间的清理工作流。当用户要求「清理 C/D/E/F 盘」「磁盘空间不够」「清缓存」「释放空间」时使用。核心解决两件事：① 本机 WorkBud… | 1 |
 | [`windows-powershell7-unify`](skills/windows-powershell7-unify) | 在 Windows 上把全机 PowerShell 从 5.1 统一到 PowerShell 7，覆盖命令行、终端、VS Code，以及 WorkBuddy / Claude… | 1 |
 | [`zh-homework-pdf-compact`](skills/zh-homework-pdf-compact) | 写「作业类」中文 PDF（课程作业、习题解答、上交版）时使用，核心口径是精简省墨：短答案优先、纯文本优于表格、不配装饰页眉页脚、只保留必要图、按页数反推删减。与 zh-proo… | 4 |

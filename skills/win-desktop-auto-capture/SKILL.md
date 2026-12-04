@@ -1,9 +1,14 @@
 ---
 name: win-desktop-auto-capture
-description: 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS、VS Code 终端、记事本、聊天客户端、任意 GUI），在执行每一步的关键位置自动截图，并把截图裁成报告可用尺寸，最后生成实验报告。当用户说「全自动完成某实验/作业并截图」「自动跑这些题然后截图写报告」「不想手动复制粘贴截图」「帮我把操作跑一遍并留下截图」「打开某个软件点几下/输入内容/发一条消息」时使用。关键词：自动截图、接管鼠标键盘、UI 自动化、启动应用、实验报告自动生成、PrintWindow、批量截图、SSMS 自动执行、自动点按钮、点击没反应。
+description: 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS、VS Code 终端、记事本、聊天客户端、任意 GUI），在执行每一步的关键位置自动截图，并把截图裁成报告可用尺寸，最后生成实验报告。也覆盖另一条路：不激活窗口、不抢焦点，用程序自己的接口（浏览器 DevTools 协议、COM、无头截图）在后台把页面/文档跑出来并出图。当用户说「全自动完成某实验/作业并截图」「自动跑这些题然后截图写报告」「不想手动复制粘贴截图」「帮我把操作跑一遍并留下截图」「打开某个软件点几下/输入内容/发一条消息」「不激活窗口截图」「后台打开网页截图」「别抢我焦点」时使用。关键词：自动截图、接管鼠标键盘、UI 自动化、启动应用、实验报告自动生成、PrintWindow、批量截图、SSMS 自动执行、自动点按钮、点击没反应、后台截图、不激活、无头浏览器、headless、CDP、DevTools 协议、遮蔽截图。
 ---
 
-# Windows 桌面任务全自动执行 + 关键处截图 + 报告生成
+# Windows 桌面任务：自动操作 + 关键处截图 + 报告生成
+
+两条路线，先选路线再动手：
+
+- **前台模式**（本文件的主体）：模拟鼠标键盘，什么 GUI 都能操作，代价是必须把窗口抢到前台。
+- **后台模式**（见「第二条路线：不激活窗口」）：另起同类进程、走程序自己的接口，完全不碰窗口，代价是只对带接口的程序有效。
 
 已在一个真实场景验证过：驱动 SSMS 自动执行 24 条 SQL 并逐条截图，裁剪成与手工截图同尺寸的局部图，用于数据库实验报告。
 
@@ -15,7 +20,7 @@ description: 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS
 
 不适用：纯命令行批处理（那是普通 bash 脚本的事）、没有 GUI 的程序、需要人判断中间结果的探索性操作。
 
-## 核心判断：一定要驱动 GUI，不要在后台跑
+## 核心判断：前台模式里必须驱动 GUI
 
 报告要求「输入原文 + 执行结果」出现在同一张图里，意味着**屏幕上必须真的有一个窗口显示它**。后台执行（如 pyodbc 直接跑 SQL）不会产生任何可视化结果，就没有可截的东西。
 
@@ -26,6 +31,77 @@ description: 在 Windows 上全自动接管鼠标键盘操作桌面程序（SSMS
 ```
 
 如果是「验证逻辑对不对」而不是「要截图」，直接用对应的后台接口，别用这套。
+
+## 第二条路线：不激活窗口（后台模式）
+
+上面那套是**前台模式**：靠模拟输入驱动，每一步都要把窗口抢到前台。如果用户的诉求是
+「别打扰我正在用的窗口」「后台跑完给我张图」，前台模式从第一步就不合适。
+
+这种情况换**后台模式**：另起一个同类进程，用程序自己的接口干活，截图由接口出。
+
+| | 前台模式 | 后台模式 |
+|---|---|---|
+| 驱动方式 | `keybd_event` + 鼠标点击 | 程序自己的协议（CDP / COM / CLI） |
+| 窗口状态 | 必须在前台 | 完全不碰窗口 |
+| 能截被遮挡的窗口 | 能（PrintWindow） | 能（渲染进程直接出图） |
+| 适用程序 | 任意 GUI | 只有带接口的程序 |
+| 操作的是用户那个窗口吗 | 是 | **不是**，是另开的副本 |
+
+判据一句话：**要「用户屏幕上那个窗口」里的东西 → 前台模式；只要「这个程序能产出的结果」→ 后台模式。**
+
+### 先记住这条实测：别指望 PostMessage 操作 Chromium
+
+Windows 把真实输入（`SendInput` / `keybd_event`）只投给**前台窗口**，没有「投给指定窗口」的开关。
+绕过它的唯一办法是直接发窗口消息，但只有传统 Win32 控件认：
+
+- 记事本的 `WM_SETTEXT`、SSMS 的结果表格 —— 认
+- Edge / Chrome / Electron / WebView2 / UWP —— **不认**
+
+实测：向 Edge 主窗口 `PostMessage` 了 `F6`（聚焦地址栏）再逐个 `WM_CHAR` 打 `bilibili.com`，
+地址栏像素变化 **0.0000%**，前台窗口全程没变。Chromium 的文字输入走渲染进程的真实事件管线，
+合成消息在窗口过程那层就被丢了。所以「对浏览器不激活还能操作」只剩走它的调试协议一条路。
+
+### 有接口的程序怎么开
+
+| 类型 | 接口 | 打开方式 |
+|---|---|---|
+| Chromium 浏览器 | CDP | `--remote-debugging-port=9222` |
+| Electron 应用 | CDP（多数认） | 同上，个别应用会过滤参数 |
+| Tauri / WebView2 | CDP（底层是 WebView2） | 先设 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` |
+| Firefox | 不是 CDP | WebDriver BiDi（`--marionette`）或 `firefox --screenshot` |
+| Office / WPS | COM | `New-Object -ComObject Excel.Application`，`Visible=$false` 照样算、照样导出图 |
+| Android | adb | `adb exec-out screencap -p`、`adb shell input tap` |
+| 传统 Win32 | 窗口消息 / UIA | `WM_SETTEXT`、`InvokePattern`；没有协议，只能这么办 |
+
+`scripts/cdp_shot.py` 把浏览器这条路封好了，只依赖标准库（WebSocket 客户端是手写的，不用装包）：
+
+```bash
+python scripts/cdp_shot.py shot out.png "https://example.com"
+python scripts/cdp_shot.py shot out.png "https://search.bilibili.com/all?keyword=XXX" --wait ".video-list" --delay 1.5
+python scripts/cdp_shot.py shot out.png "https://example.com" --full        # 整页长图
+python scripts/cdp_shot.py shot out.png "https://example.com" --js-file act.js
+python scripts/cdp_shot.py eval "document.title" --url "https://example.com"
+```
+
+实现上有四个坑，改脚本前先知道：
+
+- **端口别写死 9222**。用 `--remote-debugging-port=0` 让系统分配，真实端口去读 profile 目录下的 `DevToolsActivePort`；固定端口会撞上别的实例，也会被上次没退干净的进程占住。
+- **`DevToolsActivePort` 落盘早于 HTTP 端点就绪**。刚启动那一两百毫秒里连 `/json/list` 会被直接重置，必须吞异常重试，否则报 `WinError 10054`。
+- **中文参数会被 GBK 控制台打坏**。JS 里的中文走 `--js-file` 读 UTF-8 文件，别塞命令行。
+- 截图用 `Page.captureScreenshot`，拿的是渲染结果而不是屏幕像素，所以被遮挡、被最小化都不影响。
+
+### 后台模式的三个边界，用之前先讲清
+
+1. **不是同一个窗口。** 副本里没有用户当前的标签页、滚动位置、打了一半的表单。
+2. **新 profile 没有登录态。** 实测截 bilibili 搜索结果页拿到的是未登录版（右上角「登录」）。要登录态就把 profile 复制出来指给 `--profile`，但新版 Chromium 的 Cookie 有应用绑定加密，能不能解取决于版本，别承诺。
+3. **单实例程序开不了副本。** 微信、QQ 这类一启动就唤起已有进程，这条路直接失效。
+
+`--headless=new` 不产生任何窗口，是首选；`--show` 是「有窗口但挪到屏幕外」，
+实测启动瞬间前台仍会变成无标题的过渡窗口、退出后恢复——要绝对不碰焦点就用无头。
+
+验收「没打扰」的办法只有一条：启动前后各读一次 `GetForegroundWindow`，句柄必须一致。
+再顺手按 z 序算一下目标窗口的遮挡率——遮挡 100% 还能出图，才说明拿的确实是渲染结果，
+不是屏幕像素。
 
 ## 第 0 步：把目标程序启动起来、弄到前台
 
@@ -215,6 +291,10 @@ user32.PrintWindow(hwnd, hdc_mem, 2)   # 第三个参数 2 = PW_RENDERFULLCONTEN
 
 **那个 `2` 不能省**。默认参数下 WPF/Chromium 自绘窗口只画非客户区，编辑器区域全白。
 
+**UWP / WinUI3 是例外**：内容由 DirectComposition 合成、不响应 `WM_PRINT`，截出来只有外框和骨架
+（实测「设置」窗口整片空白，2536×1432 的图只有 13 KB）。这类窗口没有通用后台截图办法，
+要么屏幕抓图（要求它在前台），要么改用应用自己的接口。
+
 取像素时注意两点：
 
 - `Image.frombuffer('RGBA', ..., 'raw', 'BGRA', 0, 1)` —— DIB 是 **BGRA** 顺序，写 RGB 会蓝红互换。
@@ -346,6 +426,9 @@ sha1 相同就是没生效。相同的时候按这个顺序查：前台是不是
 - **Bash 环境缺基本命令**：`ls` / `head` / `tail` / `sleep` / `dirname` 全部 `command not found`（PortableGit 精简版）。文件操作一律用 Python 的 `os.listdir` / `shutil.copy2`。
 - **后台跑没有输出**：`run_in_background=True` 启动脚本会返回 `(no output)` 且两秒就结束。改成前台执行 + 输出重定向到 `_run.log` 再读。
 - **PowerShell 5.1 处理中文路径失败**：改用 Python 直接写。
+- **受限沙箱里两条路都会断**：低完整性令牌下 `PrintWindow` 返回 0 且 `GetLastError=5`
+  （Access Denied，UIPI 拦的），连 `127.0.0.1` 上的调试端口也会被直接重置。
+  现象很容易被误读成「代码写错了」，先确认这一条再改代码。
 - **控制台编码会把 `list` 打崩**：`winui.py list` 在 GBK 控制台上遇到标题里的零宽字符
   会抛 `UnicodeEncodeError: 'gbk' codec can't encode character '\u200b'`，前几行之后直接崩。
   PowerShell 里先设：
@@ -367,7 +450,7 @@ sha1 相同就是没生效。相同的时候按这个顺序查：前台是不是
 
 ## 局限，要提前跟用户讲清
 
-这套是 **UI 自动化**，不是程序接口调用。可靠性取决于界面状态：
+前台模式是 **UI 自动化**，不是程序接口调用。可靠性取决于界面状态：
 
 - 界面主题/配色一变，裁剪坐标全部失效（要重新 probe 取色）
 - 弹出一个未预期的对话框（如「是否保存」），后续按键全打到对话框上，整条链就错了
@@ -452,6 +535,7 @@ scripts/winui.py          通用底层：找窗口 / 激活 / 按键 / 剪贴板
                           click_rel 走 CSS 坐标，click_png 走截图像素坐标，
                           is_foreground 校验前台，shot_sha1 判断这一步有没有生效
 scripts/runner.py         按蓝图执行任务并自动截图（含 ssms/vscode/notepad 预设）
+scripts/cdp_shot.py       后台模式：起无头/离屏 Chromium 实例，走 CDP 打开页面、执行 JS、截图
 scripts/build_report.py   生成报告 Markdown 骨架
 references/blueprint.example.json   蓝图示例
 ```
@@ -466,3 +550,7 @@ references/blueprint.example.json   蓝图示例
 | 强拉隐藏窗口后截到全黑；杀进程重启后应用再也起不来 | **反面案例，已写进第 0 步** |
 | 哔哩哔哩桌面端：explorer 委托启动 → 搜索 → 按播放量排序 → 开独立播放窗口 → 拖到 00:31 截图 | 通过（直接 spawn 会 exit 0，已写进第 0 步） |
 | 从右下角托盘展开 `^` → 右键图标 → 退出应用（Win11，无 ToolbarWindow32） | 通过（见「托盘图标」节） |
+| 不激活窗口：无头 Edge 打开 bilibili 搜索页并截图，全程不产生窗口、前台句柄前后一致 | 通过（`cdp_shot.py`） |
+| 不激活窗口：PrintWindow 截 100% 被遮挡的窗口（Clash Verge） | 通过 |
+| UWP「设置」窗口用 PrintWindow 截 | **只有骨架**，见「UWP / WinUI3 是例外」 |
+| 往 Edge 窗口 `PostMessage` 按键 | **无效**，Chromium 丢弃合成消息（见「别指望 PostMessage」） |
