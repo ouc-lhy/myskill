@@ -4,14 +4,21 @@
 三种扫描范围：
   默认            只查代码（.ipynb 的 code cell 注释与 docstring / .md 里 ``` 围起来的代码块）
   --prose         另查 .md 正文与 .ipynb 的 markdown 单元：评价句、元标注、整句加粗
-  --submission    在 --prose 基础上追加「上交类」三类规则：教学语气 / 过程暴露 / 自述
+   --submission    在 --prose 基础上追加「上交类」规则：教学语气 / 过程暴露 / 自述
+
+语境说明：
+  --submission 会把「本人角色/职责、实验体会、心得反思、个人总结、致谢」等
+  明确属于本人叙述的章节里的第一人称标为【语境放行】，不计入命中。
+  客观流程、结果与分析章节里的第一人称过程自述仍会报告。
+  具体硬件型号、内存容量、四段版本号、随包组件版本会以「颗粒度」候选输出，
+  只提示人工复核是否真的需要写到这种精度。
 
 用法:
     python scan_ai_comment.py a.ipynb b.md
     python scan_ai_comment.py --prose 报告.md
     python scan_ai_comment.py --submission code/*.ipynb 报告.md
 
-退出码 1 表示命中，可直接当交付前钩子。
+退出码 1 表示存在需要人工复核的候选命中，不代表必须逐条删改。
 """
 import io
 import json
@@ -87,13 +94,39 @@ PROCESS = [
     (r"your code here", "文档留空引用"),
     (r"已改正|已修复|我已", "修改自述"),
     (r"对课程(安排)?的建议|对课程的建议", "课程反馈"),
+    # 报告是给读者看结果，不是向读者证明报告是谁怎样做出来的。
+    (r"本报告提交人|本报告作者|笔者(?:在|担任|负责)", "第三人称自称"),
+    (r"role_assignment\.json|交付清单|交付说明|验证报告\.json|最终事实核验", "交付文件元叙述"),
+    (r"随机分配方法|正式抽签|SystemRandom|操作系统(?:的)?安全随机源", "生成过程元叙述"),
+    (r"三份报告(?:共用|记录同一次|均)|各份的差异", "多版本元叙述"),
+    (r"截图未(?:经过)?(?:合成|拼接)|仅作边缘裁切|使用本次运行保存的界面截图", "证据自证"),
+    (r"管理员(?:账号)?(?:先|还|为).{0,24}(?:补充|修改|授权|添加权限)", "权限返工记录"),
+    (r"默认.{0,12}权限.{0,12}(?:不足|没有|不覆盖)", "权限返工记录"),
+    (r"实验记录与证据说明|从禅道数据库只读核对|已按.{0,8}口径", "内部核验记录"),
 ]
 
 # ---- 上交类专属：叙述「我做了什么」 ----
 SELF = [
-    (r"(?:^|[，。；：\s])(?:我|我们)(?:补|写|改|用|在|踩|实现|发现|试|加|做|按|核|想|把|认为)", "第一人称自述"),
+    (r"(?:^|[，。；：、“”‘’\s])(?:我|我们)(?!国|方|校|院|省|市)", "第一人称自述"),
     (r"下面是我|是我(补|写|实现)|我已(补|改|修)", "第一人称自述"),
     (r"本\s*notebook\s*(只|分)|本报告(只|分)", "范围自述"),
+]
+
+# 只要标题属于本人角色叙述/心得，里面的自然第一人称不应当成 AI 自述。
+PERSONAL_HEAD = re.compile(
+    r"(?:本人角色|角色职责|职责与体会|实验体会|心得体会?|反思|感想|收获|"
+    r"个人总结|个人自述|自我评价|致谢|个人贡献)"
+)
+ATX_HEAD = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+
+# ---- 上交类：不必要时写得过细的机器/版本细节，交由人判断是否保留 ----
+GRANULARITY = [
+    (r"\b(?:Intel|AMD|NVIDIA|Qualcomm)\b[^，。；\n]{0,36}", "具体硬件型号"),
+    (r"\bApple\s+M\d[^，。；\n]{0,24}", "具体硬件型号"),
+    (r"\b\d+(?:\.\d+)?\s*(?:GB|TB)\b", "内存或存储细项"),
+    (r"(?<!://)\b\d+\.\d+\.\d+\.\d+\b", "四段版本号"),
+    (r"Microsoft Windows[^，。；\n]{0,28}", "系统细版本"),
+    (r"\b(?:MariaDB|Apache|Nginx|PHP)\b\s*\d", "随包组件版本"),
 ]
 
 # 题目原文里的设问，不当教学语气
@@ -145,7 +178,7 @@ def scan_prose_line(line, ln, label, submission=False):
                 return hits
 
     if submission:
-        for group, name in ((TEACH, "教学"), (PROCESS, "过程"), (SELF, "自述")):
+        for group, name in ((TEACH, "教学"), (PROCESS, "过程"), (SELF, "自述"), (GRANULARITY, "颗粒度")):
             for pat, tag in group:
                 if re.search(pat, body):
                     if tag.startswith("设问") and QUESTION_HEAD.match(s):
@@ -172,23 +205,60 @@ def scan_prose_line(line, ln, label, submission=False):
     return hits
 
 
-def scan_ipynb(path, prose=False, submission=False):
-    nb = json.load(io.open(path, encoding="utf-8"))
+class SectionTracker:
+    """记住当前是否处在标题明确的本人职责/心得章节。"""
+
+    def __init__(self):
+        self.in_personal = False
+        self.personal_level = 0
+
+    def update(self, line):
+        match = ATX_HEAD.match(line.strip())
+        if not match:
+            return
+        level, title = len(match.group(1)), match.group(2)
+        if PERSONAL_HEAD.search(title):
+            self.in_personal = True
+            self.personal_level = level
+        elif self.in_personal and level <= self.personal_level:
+            self.in_personal = False
+
+
+def split_context(hits, tracker, submission, allowed):
+    """本人角色/心得里的第一人称放行，其他命中保留。"""
+    kept = []
+    for hit in hits:
+        if submission and tracker.in_personal and hit[2] == "自述·第一人称自述":
+            if allowed is not None:
+                allowed.append(hit)
+        else:
+            kept.append(hit)
+    return kept
+
+
+def scan_ipynb(path, prose=False, submission=False, allowed=None):
+    with io.open(path, encoding="utf-8") as fh:
+        nb = json.load(fh)
     hits = []
+    tracker = SectionTracker()
     for ci, cell in enumerate(nb["cells"]):
         lines = "".join(cell["source"]).splitlines()
         if cell["cell_type"] == "code":
             hits += scan_code_lines(lines, "code #%d" % ci)
         elif prose or submission:
             for ln, line in enumerate(lines, 1):
-                hits += scan_prose_line(line, ln, "md #%d" % ci, submission)
+                tracker.update(line)
+                found = scan_prose_line(line, ln, "md #%d" % ci, submission)
+                hits += split_context(found, tracker, submission, allowed)
     return hits
 
 
-def scan_md(path, prose=False, submission=False):
+def scan_md(path, prose=False, submission=False, allowed=None):
     hits = []
-    lines = io.open(path, encoding="utf-8").read().splitlines()
+    with io.open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
     in_block, buf, start = False, [], 0
+    tracker = SectionTracker()
     for i, line in enumerate(lines, 1):
         if line.strip().startswith("```"):
             if in_block:
@@ -201,14 +271,16 @@ def scan_md(path, prose=False, submission=False):
         if in_block:
             buf.append(line)
         elif prose or submission:
-            hits += scan_prose_line(line, i, "正文", submission)
+            tracker.update(line)
+            found = scan_prose_line(line, i, "正文", submission)
+            hits += split_context(found, tracker, submission, allowed)
     return hits
 
 
-def scan(path, prose=False, submission=False):
+def scan(path, prose=False, submission=False, allowed=None):
     if path.lower().endswith(".md"):
-        return scan_md(path, prose, submission)
-    return scan_ipynb(path, prose, submission)
+        return scan_md(path, prose, submission, allowed)
+    return scan_ipynb(path, prose, submission, allowed)
 
 
 def main(argv):
@@ -219,8 +291,11 @@ def main(argv):
         print(__doc__)
         return 2
     total = 0
+    allowed_all = []
     for p in paths:
-        hits = scan(p, prose, submission)
+        allowed = []
+        hits = scan(p, prose, submission, allowed)
+        allowed_all += allowed
         total += len(hits)
         tag_mode = "含正文+上交类" if submission else ("含正文" if prose and p.lower().endswith(".md") else "")
         print("=" * 72)
@@ -228,10 +303,14 @@ def main(argv):
         print("=" * 72)
         if not hits:
             print("  ✓ 未检出元叙述 / 装饰符 / 评价句 / 整句加粗" +
-                  (" / 教学语气 / 过程暴露 / 自述" if submission else ""))
+                  (" / 教学语气 / 过程暴露 / 自述 / 过细颗粒度" if submission else ""))
         for where, ln, tag, text in hits:
             print("  [%s] %s L%d: %s" % (tag, where, ln, text))
+        for where, ln, tag, text in allowed:
+            print("  [语境放行·本人职责/心得] %s L%d: %s" % (where, ln, text))
     print()
+    if allowed_all:
+        print("按语境放行 %d 处（本人角色/职责/心得中的自然第一人称，不计入命中）" % len(allowed_all))
     print("命中 %d 处" % total)
     return 1 if total else 0
 
