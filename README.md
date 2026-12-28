@@ -36,6 +36,9 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 | [`fish-deep-learning`](skills/fish-deep-learning) | fish 项目模型训练/图像识别总模块规范：cls 二分类、seg 分割、underwater 水下数据三模块的接口契约、分支与实验记录要求。 | 1 |
 | [`fish-documentation`](skills/fish-documentation) | fish 项目全成员必加载的文档规范：需求、设计、数据集、模型实验记录与工作报告的位置、最小章节和截图证据要求。 | 1 |
 | [`fish-project-governance`](skills/fish-project-governance) | fish 团队必加载的唯一工作流 skill：Issue、个人分支、模块详细设计、工作报告、Conventional Commit、PR 关联与 Review 规则。 | 1 |
+| [`fish-deep-learning`](skills/fish-deep-learning) | fish 项目模型训练/图像识别总模块规范：cls 二分类、seg 分割、underwater 水下数据三模块的接口契约、分支与实验记录要求。 | 1 |
+| [`fish-documentation`](skills/fish-documentation) | fish 项目全成员必加载的文档规范：需求、设计、数据集、模型实验记录与工作报告的位置、最小章节和截图证据要求。 | 1 |
+| [`fish-project-governance`](skills/fish-project-governance) | fish 团队必加载的唯一工作流 skill：Issue、个人分支、模块详细设计、工作报告、Conventional Commit、PR 关联与 Review 规则。 | 1 |
 | [`grillme`](skills/grillme) | Turn a vague or underspecified request into a frozen, unambiguous requirements spec by i… | 3 |
 | [`imbalanced-image-classification`](skills/imbalanced-image-classification) | 极端类别不均衡的图像二分类（医学筛查场景为主），评测指标是 AUROC / AUPRC 而非 accuracy。提供不均衡手段的真实收益排序、AUROC 优化路径、眼底图专用预… | 7 |
 | [`oucai-se-lab-prep`](skills/oucai-se-lab-prep) | 准备中国海洋大学《软件工程原理与实践》课程实验（oucai.club/classes/se/labNN）。从实验页与飞书指导文档提取要求，修正教程代码的换行丢失与运行期 bug… | 1 |
