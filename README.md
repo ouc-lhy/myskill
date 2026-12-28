@@ -30,9 +30,6 @@ cp -r myskill/skills/* ~/.dsh/skills/     # Windows: %USERPROFILE%\.dsh\skills\
 | [`code-comment-humanize`](skills/code-comment-humanize) | 去掉代码注释与文档正文里的「AI 味」——旁白式/自辩式/叮嘱式注释，替读者下判断的强调句，以及上交类作业里的教学语气、过程暴露和元叙述。区分客观流程与本人职责/心得：不把反思章节的自然第一人称当 A… | 3 |
 | [`eli5`](skills/eli5) | 把任何主题讲成「大图 + 少字」的 HTML 图解页，面向完全零基础的受众。第三方作品来自 Anthropic 官方社区仓（Apache-2.0，作者 Thariq Shihipar），正文原样保留。 | 1 |
 | [`feishu-doc-extract`](skills/feishu-doc-extract) | 从飞书 / Lark 云文档（feishu.cn / larksuite.com 的 wiki、docx 页面）提取完整正文。当 WebFetch 或普通 HTML 转文本只能… | 2 |
-| [`fish-deep-learning`](skills/fish-deep-learning) | fish 项目模型训练/图像识别总模块规范：cls 二分类、seg 分割、underwater 水下数据三模块的接口契约、分支与实验记录要求。 | 1 |
-| [`fish-documentation`](skills/fish-documentation) | fish 项目全成员必加载的文档规范：需求、设计、数据集、模型实验记录与工作报告的位置、最小章节和截图证据要求。 | 1 |
-| [`fish-project-governance`](skills/fish-project-governance) | fish 团队必加载的唯一工作流 skill：Issue、个人分支、模块详细设计、工作报告、Conventional Commit、PR 关联与 Review 规则。 | 1 |
 | [`grillme`](skills/grillme) | Turn a vague or underspecified request into a frozen, unambiguous requirements spec by i… | 3 |
 | [`imbalanced-image-classification`](skills/imbalanced-image-classification) | 极端类别不均衡的图像二分类（医学筛查场景为主），评测指标是 AUROC / AUPRC 而非 accuracy。提供不均衡手段的真实收益排序、AUROC 优化路径、眼底图专用预… | 7 |
 | [`oucai-se-lab-prep`](skills/oucai-se-lab-prep) | 准备中国海洋大学《软件工程原理与实践》课程实验（oucai.club/classes/se/labNN）。从实验页与飞书指导文档提取要求，修正教程代码的换行丢失与运行期 bug… | 1 |
